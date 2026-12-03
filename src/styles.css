@@ -58,6 +58,13 @@ a { color: var(--verdigris); }
 .ghost-btn { background: transparent; border-color: rgba(207, 233, 255, 0.35); color: var(--ghost-solid); }
 :focus-visible { outline: 2px solid var(--verdigris); outline-offset: 2px; }
 
+.intro {
+  margin: 0.6rem clamp(1rem, 3vw, 2rem) 0; padding: 0.9rem 1.1rem; border-radius: var(--radius);
+  border: 1px solid var(--kelp); background: rgba(14, 26, 34, 0.7);
+}
+.intro h2 { font-size: 1.05rem; margin: 0 0 0.3rem; color: var(--bronze-hi); }
+.intro p { margin: 0.2rem 0; max-width: 90ch; }
+
 .banner {
   margin: 0.4rem clamp(1rem, 3vw, 2rem) 0; padding: 0.8rem 1rem; border-radius: var(--radius);
   border: 1px solid rgba(207, 233, 255, 0.35); background: rgba(14, 26, 34, 0.9);
