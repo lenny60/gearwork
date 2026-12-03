@@ -1,0 +1,17 @@
+{
+  "name": "gearwork",
+  "version": "1.0.0",
+  "description": "An Antikythera-style gear-train computer: type any cycle, get a meshing gear train and a laser-cut SVG.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "typecheck": "tsc -p jsconfig.json",
+    "verify": "bash scripts/hooks/verify.sh",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

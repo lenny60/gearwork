@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify before the agent says done",
+      "description": "Runs tests, type checks and the hackathon submission checks when the agent ends a turn. Exit code 1 sends the failure back to the agent so it keeps working. Works in Kiro IDE, CLI and Web.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "bash scripts/hooks/verify.sh" },
+      "timeout": 180
+    },
+    {
+      "name": "Never hide .kiro from git",
+      "description": "Blocks any shell command that would add .kiro to .gitignore (that would disqualify the hackathon entry).",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": { "type": "command", "command": "bash scripts/hooks/guard-kiro.sh" }
+    }
+  ]
+}

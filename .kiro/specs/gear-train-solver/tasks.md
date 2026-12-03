@@ -1,0 +1,36 @@
+# Tasks: Gearwork
+
+- [x] 1. Project skeleton
+  - [x] 1.1 Static site with ES modules, `package.json` scripts (`test`, `typecheck`), `jsconfig.json` with strict `checkJs` _(Req 8.3)_
+  - [x] 1.2 Seeded property-test harness `test/pbt.js` with shrinking
+- [x] 2. Continued fractions (`src/math/contfrac.js`)
+  - [x] 2.1 Expansion, convergents, semiconvergents _(Req 2.1, 2.2)_
+  - [x] 2.2 Unit tests for synodic, sidereal, Venus, Mars reference results
+  - [x] 2.3 Property test P1 (convergent quality vs brute force)
+- [x] 3. Solver (`src/math/solver.js`)
+  - [x] 3.1 Factorisation into s factors within limits _(Req 3.1)_
+  - [x] 3.2 Candidate generation, multiplier search, Pareto filter _(Req 3.2, 3.3)_
+  - [x] 3.3 "No solution" result with suggestion _(Req 3.4)_
+  - [x] 3.4 Property tests P2, P3, P4; timing test for default limits _(Req 3.5)_
+- [x] 4. Drift (`src/math/drift.js`)
+  - [x] 4.1 Plain-words drift report and accumulated error _(Req 4.1–4.3)_
+  - [x] 4.2 Property test P5
+- [x] 5. Geometry
+  - [x] 5.1 Involute gear outline _(Req 5.1)_
+  - [x] 5.2 Train layout and meshing rotation _(Req 5.2)_
+  - [x] 5.3 Property test P6
+- [x] 6. Laser-cut export (`src/export/svg.js`)
+  - [x] 6.1 Gears, shaft holes, mounting plate, cut/engrave colours _(Req 7.1, 7.2)_
+  - [x] 6.2 Property test P7 _(Req 7.3)_
+- [x] 7. UI (`src/ui/app.js`)
+  - [x] 7.1 Inputs, presets, unit conversion, inline errors _(Req 1)_
+  - [x] 7.2 Continued-fraction panel with highlight _(Req 2.1, 2.3)_
+  - [x] 7.3 Solution list (accuracy vs simplicity) _(Req 3)_
+  - [x] 7.4 Animated train, draggable and keyboard crank, ghost pointer, play/speed, reduced motion _(Req 5)_
+  - [x] 7.5 Drift meter _(Req 4)_
+  - [x] 7.6 URL hash state _(Req 8.2)_
+- [x] 8. Antikythera mode _(Req 6)_
+- [x] 9. Guided lesson (`src/ui/lesson.js`) _(Req 8.1)_
+- [x] 10. Release
+  - [x] 10.1 README, LICENSE, GitHub Pages workflow
+  - [x] 10.2 Submission check script (`scripts/hooks/verify.sh`)

@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests when math or geometry changes",
+      "description": "Every agent edit to the pure modules re-runs the unit and property tests, so a broken ratio never survives a turn.",
+      "trigger": "PostFileSave",
+      "matcher": "src/(math|geom|export)/.*\\.js$",
+      "action": { "type": "command", "command": "npm test --silent 2>&1 | tail -15" },
+      "timeout": 120
+    },
+    {
+      "name": "Keep the spec in sync with the solver",
+      "description": "When solver code changes, ask the agent to check requirements.md and design.md still describe it.",
+      "trigger": "PostFileSave",
+      "matcher": "src/math/solver\\.js$",
+      "action": {
+        "type": "agent",
+        "prompt": "solver.js changed. Check .kiro/specs/gear-train-solver/requirements.md (Requirement 3) and design.md (Train search, P2-P4) still describe the behavior. Update them if not, and say what changed."
+      }
+    }
+  ]
+}

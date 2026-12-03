@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gearwork — raise a 2,000-year-old computer from the wreck</title>
+  <meta name="description" content="Type any cycle and Gearwork finds a meshing gear train with continued fractions, the way the Antikythera mechanism's builders did. Export a laser-cut SVG." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true"></div>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="assets/favicon.svg" alt="" width="48" height="48" />
+      <div>
+        <h1>Gearwork</h1>
+        <p class="tagline">Raise a 2,000-year-old computer from the wreck. Type any cycle; get gears that keep it.</p>
+      </div>
+    </div>
+    <nav class="top-actions">
+      <button id="btn-lesson" class="btn ghost-btn" type="button">Lesson</button>
+      <button id="btn-antikythera" class="btn primary" type="button">Antikythera mode</button>
+    </nav>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main class="layout">
+    <aside class="panel controls" aria-label="Inputs">
+      <section>
+        <h2><span class="step">1</span> Choose a cycle</h2>
+        <div id="presets" class="chips" role="group" aria-label="Presets"></div>
+        <p id="preset-blurb" class="muted small"></p>
+        <label class="field">
+          <span>One crank turn =</span>
+          <span class="row">
+            <input id="crank-value" type="text" inputmode="decimal" autocomplete="off" />
+            <select id="crank-unit" aria-label="Crank period unit"></select>
+          </span>
+        </label>
+        <label class="field">
+          <span>One dial turn =</span>
+          <span class="row">
+            <input id="target-value" type="text" inputmode="decimal" autocomplete="off" />
+            <select id="target-unit" aria-label="Dial period unit"></select>
+          </span>
+        </label>
+        <p id="input-error" class="error" role="alert"></p>
+        <p class="ratio-line">Target ratio <span class="mono" id="ratio-value">–</span> dial turns per crank turn</p>
+      </section>
+
+      <section>
+        <h2><span class="step">2</span> Workshop limits</h2>
+        <div class="grid2">
+          <label class="field"><span>Stages</span>
+            <select id="stages"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
+          </label>
+          <label class="field"><span>Min teeth</span><input id="min-teeth" type="number" min="6" max="400" step="1" /></label>
+          <label class="field"><span>Max teeth</span><input id="max-teeth" type="number" min="6" max="400" step="1" /></label>
+          <label class="field"><span>Repeat within</span>
+            <span class="row"><input id="max-cycle" type="number" min="1" step="1" placeholder="any" aria-describedby="cycle-help" /><span class="muted small">turns</span></span>
+          </label>
+        </div>
+        <p id="cycle-help" class="muted small">Leave "repeat within" empty for the most accurate trains. Set it to 19 to work like the ancient 19-year calendar.</p>
+      </section>
+
+      <section>
+        <h2><span class="step">3</span> Pick a train</h2>
+        <p class="muted small">Every option is Pareto-optimal: none is both less accurate and bigger than another.</p>
+        <ol id="trains" class="trains" aria-label="Gear trains"></ol>
+        <p id="solve-message" class="error"></p>
+      </section>
+    </aside>
+
+    <section class="panel stage" aria-label="Mechanism">
+      <div class="machine-wrap">
+        <svg id="machine" class="machine" tabindex="0" role="slider" aria-label="Crank. Drag the handle or use arrow keys to turn." aria-valuemin="-1000000" aria-valuemax="1000000"></svg>
+        <div class="dial-card">
+          <svg id="dial" class="dial" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+          <p class="dial-label" id="dial-label">Dial</p>
+          <ul class="legend small">
+            <li><span class="swatch bronze"></span>Your gears</li>
+            <li><span class="swatch ghost"></span>Ghost: a perfect mechanism</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="btn-play" class="btn primary" type="button" aria-pressed="false">Play</button>
+        <label class="inline">Speed
+          <select id="speed">
+            <option value="0.25">¼ turn/s</option>
+            <option value="1" selected>1 turn/s</option>
+            <option value="10">10 turns/s</option>
+            <option value="100">100 turns/s</option>
+            <option value="1000">1,000 turns/s</option>
+          </select>
+        </label>
+        <button id="btn-reset" class="btn" type="button">Reset</button>
+        <span class="muted small">Drag the crank handle, or click the machine and use the arrow keys (Shift = 1 full turn).</span>
+      </div>
+
+      <div class="readouts">
+        <div class="readout"><span class="k">Time elapsed</span><span class="v mono" id="elapsed">0</span></div>
+        <div class="readout"><span class="k">Dial turns</span><span class="v mono" id="turns">0</span></div>
+        <div class="readout"><span class="k">Ghost turns</span><span class="v mono ghost-text" id="ghost-turns">0</span></div>
+      </div>
+
+      <div id="drift" class="drift" aria-live="polite">
+        <div class="drift-head"><span class="k">Drift meter</span><span id="drift-text" class="drift-text"></span></div>
+        <div class="drift-bar"><div id="drift-fill" class="drift-fill"></div></div>
+        <p class="small"><span class="muted">Pointer is off by</span> <span id="drift-now" class="mono">0 days</span> <span class="muted">right now.</span></p>
+      </div>
+    </section>
+
+    <aside class="panel analysis" aria-label="Analysis and export">
+      <section>
+        <h2>Continued fraction</h2>
+        <p class="mono cf" id="cf-terms">–</p>
+        <p class="muted small">Each convergent is the best fraction for its size. Builders pick one whose numbers split into gear teeth.</p>
+        <table class="conv">
+          <thead><tr><th scope="col">Fraction</th><th scope="col">Value</th><th scope="col">Off by 1 day every</th></tr></thead>
+          <tbody id="convergents"></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Build it</h2>
+        <div class="grid2">
+          <label class="field"><span>Module (mm)</span><input id="module" type="number" min="0.5" max="6" step="0.1" value="1.5" /></label>
+          <label class="field"><span>Shaft hole (mm)</span><input id="bore" type="number" min="1" max="12" step="0.5" value="4" /></label>
+        </div>
+        <p class="muted small" id="export-size"></p>
+        <div class="row wrap">
+          <button id="btn-export" class="btn primary" type="button">Export laser-cut SVG</button>
+          <button id="btn-share" class="btn" type="button">Copy share link</button>
+        </div>
+        <p class="muted small">Red lines cut, blue lines engrave. Module is tooth size: all gears share it so they mesh.</p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="lesson" class="lesson" role="dialog" aria-modal="false" aria-labelledby="lesson-title" hidden>
+    <div class="lesson-inner">
+      <p class="lesson-count small muted" id="lesson-count"></p>
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-body"></p>
+      <div class="row">
+        <button id="lesson-back" class="btn" type="button">Back</button>
+        <button id="lesson-next" class="btn primary" type="button">Next</button>
+        <button id="lesson-close" class="btn ghost-btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot small muted">
+    Built for Kiroween 2026 with Kiro. Antikythera lunar train from the Freeth et al. reconstruction. No tracking, no accounts, works offline.
+    <a href="https://github.com/lenny60/gearwork">Source (MIT)</a>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="bronze" cx="35%" cy="30%" r="80%">
+        <stop offset="0" stop-color="#f0c778" />
+        <stop offset="0.45" stop-color="#c08a3e" />
+        <stop offset="1" stop-color="#6b4518" />
+      </radialGradient>
+      <radialGradient id="bronze-dark" cx="35%" cy="30%" r="80%">
+        <stop offset="0" stop-color="#c9a15a" />
+        <stop offset="0.5" stop-color="#8a6127" />
+        <stop offset="1" stop-color="#3e2a10" />
+      </radialGradient>
+      <filter id="ghost-glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="1.6" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <symbol id="logo-gear" viewBox="-12 -12 24 24">
+        <path fill="url(#bronze)" d="M-1.5 -11h3l.6 2.6 2.3 1 2.2-1.5 2.1 2.1-1.5 2.2 1 2.3 2.6.6v3l-2.6.6-1 2.3 1.5 2.2-2.1 2.1-2.2-1.5-2.3 1-.6 2.6h-3l-.6-2.6-2.3-1-2.2 1.5-2.1-2.1 1.5-2.2-1-2.3-2.6-.6v-3l2.6-.6 1-2.3-1.5-2.2 2.1-2.1 2.2 1.5 2.3-1z" />
+        <circle r="3.2" fill="#070d12" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>
