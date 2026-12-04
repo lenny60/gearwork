@@ -1,102 +1,183 @@
 # Gearwork
 
-**Raise a 2,000-year-old computer from the wreck.** Type any cycle and Gearwork finds a gear train that keeps it, the way the builders of the Antikythera mechanism did. Turn the crank, watch the gears mesh, see how far your mechanism drifts from the real sky, and export a laser-cut SVG.
+**Turn any repeating cycle into gears you can build.**
 
-Built for **Kiroween 2026** (Resurrection category) with Kiro.
+Enter how often a crank turns and how often a dial should turn. Gearwork finds practical whole-number tooth counts, animates the mechanism, measures its long-term error, and exports an SVG with gears and a mounting plate for a laser cutter.
+
+Built for **Kiroween 2026** in the **Resurrection** category with Kiro.
 
 - **Live app:** https://lenny60.github.io/gearwork/
-- **Offline single-file copy:** https://lenny60.github.io/gearwork/gearwork-offline.html (save it and open from disk)
-- **Demo video:** _add YouTube link_
+- **Offline single file:** https://lenny60.github.io/gearwork/gearwork-offline.html
+- **Demo video:** _add public YouTube link_
 
-## The dead tech
+![Gearwork explains the mechanical problem and rediscovers the Antikythera lunar ratio](docs/images/hero.png)
 
-The Antikythera mechanism (made around the 2nd century BC, found in a Roman-era shipwreck in 1901) was a hand-cranked bronze computer. One turn of its crank was one year, and its dials showed the Moon, the Sun, eclipses and the calendar. Its builders had to turn awkward astronomical ratios into whole numbers of gear teeth. For the Moon's motion against the stars they used 64/38 × 48/24 × 127/32 = 254/19: 254 lunar laps in 19 years.
+## The problem
 
-That craft, choosing tooth counts that approximate a real cycle, died with mechanical calendars and orreries. Gearwork brings it back with today's tools: continued fractions, an exhaustive search, live animation and laser cutters.
+Gears only have whole numbers of teeth, but natural cycles rarely divide into neat whole-number ratios. A maker building a clock, calendar, or orrery has to balance several constraints:
 
-## Who it is for
+- How accurate is the ratio?
+- Can the numerator and denominator be split into practical gear sizes?
+- How many stages and total teeth are required?
+- How long before the dial drifts by a day?
+- Can the design be laid out as physical parts?
 
-- **STEM teachers and students:** ratios, continued fractions and the history of computing, with a five-step guided lesson.
-- **Makers with a laser cutter:** a ready-to-cut file with gears, shaft holes and a mounting plate.
-- **Clock and orrery hobbyists:** a quick ratio search with a visual drift check.
+Gear-ratio calculators exist. Gearwork combines the ratio search with an explanation, an animated mechanism, a visible ideal pointer, plain-language drift, physical limits, and a laser-cut export. Its audience is deliberately narrow: STEM educators, makerspaces, clock and orrery hobbyists, and students learning continued fractions and mechanical computation.
+
+## The resurrection
+
+The Antikythera mechanism was a hand-cranked bronze astronomical computer made around the second century BCE. Its surviving gears encoded lunar, solar, eclipse, and calendar cycles.
+
+For the Moon against the stars, a reconstruction uses:
+
+```text
+64/38 × 48/24 × 127/32 = 254/19
+```
+
+That is 254 lunar turns during 19 crank years. Gearwork brings the underlying craft into a browser: describe a cycle, constrain the machine, compare compromises, turn the crank, and export the result.
+
+## Try it in 45 seconds
+
+1. Click **Rediscover the ancient Moon gears**.
+2. Gearwork receives the Moon's period and the mechanism's 19-year calendar constraint. It independently chooses **254/19**.
+3. Click **Load the original 3-stage train** to see the reconstructed 64/38 × 48/24 × 127/32 mechanism.
+4. Click **Remove the 19-year limit**. A modern search finds **55/12 × 35/12 = 1925/144**: 114 teeth instead of 333, and a longer drift time.
+5. Scroll to **Make it physical** and download the laser-cut SVG.
+
+![Gearwork rediscovers 254/19 with the 19-year constraint](docs/images/ancient-demo.png)
+
+![Without the calendar constraint, Gearwork finds a smaller and more accurate train](docs/images/modern-train.png)
 
 ## Features
 
-- **Any cycle:** presets for Moon phases, Moon vs stars, Venus and Mars, or type your own periods (hours, days, years, or fractions like `1/24`).
-- **Continued-fraction panel:** the expansion of your ratio and its convergents, with the chosen one highlighted.
-- **Pareto solver:** 1–3 stage trains within your tooth limits. Every option shown is Pareto-optimal: none is both less accurate and bigger than another.
-- **Animated mechanism:** real involute gear teeth that mesh at every angle. Drag the crank or use the arrow keys.
-- **Ghost pointer:** a translucent pointer shows where a perfect mechanism would point, so you can watch drift happen.
-- **Drift meter:** "off by 1 day every 189.5 years", plus the error at the current simulated time. It glows red once the error passes a day.
-- **Antikythera mode:** limited to a 19-year cycle, the solver rediscovers 254/19 on its own. Load the original three-stage train, then remove the limit and see a modern train that is more accurate with 114 teeth instead of 333.
-- **Laser-cut export:** an SVG in millimetres. Red 0.1 mm lines cut, blue lines engrave. It includes every gear, the shaft holes, and a mounting plate with holes at the exact center distances.
-- **Share links:** the URL holds the whole mechanism.
-- **Offline and private:** no backend, no account, no tracking, no network requests, zero dependencies.
+- Presets for Moon phases, Moon against the stars, Venus, and Mars.
+- Custom crank and dial periods in hours, days, years, or fractions.
+- 1–3 stage solver with configurable tooth limits and repeat-cycle constraint.
+- Pareto filtering: no displayed candidate is both larger and less accurate than another.
+- Continued-fraction expansion and convergents.
+- Real involute gear outlines with correct center distances and counter-rotation.
+- Draggable and keyboard-controlled crank.
+- Built pointer versus ideal "ghost" pointer.
+- Plain-language drift: for example, "off by 1 day every 189.5 years."
+- Five-step guided lesson.
+- Shareable design URLs.
+- Laser-cut SVG in millimetres with gear outlines, shaft holes, labels, and mounting plate.
+- Offline operation, no account, no tracking, no backend, and zero runtime dependencies.
 
-## Run it
+## Run locally
 
 ```bash
 git clone https://github.com/lenny60/gearwork.git
 cd gearwork
-python3 -m http.server 8080   # or any static file server
+python3 -m http.server 8080
 # open http://localhost:8080
 ```
 
-To build a single file that runs straight from disk, run `node scripts/bundle.mjs` and open `dist/gearwork.html`.
+Build a single offline file:
 
-**Tests:** `npm test` (Node 20+, nothing to install). **Type check:** `npm run typecheck` (needs `tsc`).
+```bash
+node scripts/bundle.mjs
+# open dist/gearwork.html
+```
 
-## How it works
+Validation:
 
-| Module | Job |
+```bash
+npm test          # 28 tests, Node 20+, nothing to install
+npm run typecheck # requires tsc
+```
+
+## Architecture
+
+| Module | Responsibility |
 |---|---|
-| `src/math/contfrac.js` | Continued fractions, convergents, semiconvergents |
-| `src/math/solver.js` | Splits candidate fractions into tooth counts and keeps the Pareto front |
-| `src/math/drift.js` | Drift in plain words: one day of error every `1 / |r/R − 1|` days |
-| `src/geom/gear.js` | Involute gear outlines (20° pressure angle) |
-| `src/geom/train.js` | Shaft layout and meshing rotation |
-| `src/export/svg.js` | Laser-cut sheet layout |
-| `src/ui/` | The only code that touches the DOM |
+| `src/math/contfrac.js` | Continued fractions, convergents, and semiconvergents |
+| `src/math/solver.js` | Fraction candidates, tooth factorisation, and Pareto filtering |
+| `src/math/drift.js` | Relative error and plain-language drift |
+| `src/geom/gear.js` | Involute spur-gear outlines |
+| `src/geom/train.js` | Shaft placement and meshing rotation |
+| `src/export/svg.js` | Physical sheet layout and laser-cut SVG |
+| `src/ui/` | Browser state, interaction, lesson, and rendering |
 
-The search works like this. For each stage count s, the candidates are every best rational approximation, plus the nearest fraction for every denominator up to maxTeeth^s. Each candidate p/q is scaled by m until both m·p and m·q split into s tooth counts within the limits, using the smallest total number of teeth. The results are then filtered to the Pareto front on (error, total teeth).
+For each stage count, the solver considers best rational approximations and nearby fractions, then searches for multipliers that let the numerator and denominator split into practical tooth counts. Results are filtered on accuracy and total teeth.
+
+## Correctness properties
+
+The design spec defines seven properties:
+
+1. Every continued-fraction convergent after the first beats every fraction with an equal or smaller denominator.
+2. Every returned train's stated fraction equals its exact tooth-count product.
+3. Every tooth count and stage count stays within the selected limits.
+4. No returned train is dominated on both error and total teeth.
+5. At the reported drift time, accumulated error equals one day.
+6. Meshing gears counter-rotate with equal pitch-line speed at every crank angle.
+7. Exported part bounding boxes never overlap.
+
+The tests also pin known historical and astronomical ratios, time the default solver, smoke-test the complete UI, and reproduce the invalid-limit bug that previously left the machine area blank.
+
+## What property testing changed
+
+The property-based tests caught mistakes in the design itself:
+
+- The first version claimed every continued-fraction convergent is a best approximation. A generated case around 17.96 showed that 18/1 beats the initial convergent 17/1. The requirement and test were corrected to exclude the first convergent.
+- A steering reference called the Mars ratio 133/284 a semiconvergent. Independent calculation showed that it is a mediant and less accurate than 96/205 for the modern period value. The reference and tests were corrected.
+- Removing the 19-year constraint revealed that a modern train could beat the reconstructed ancient ratio with fewer teeth. That unexpected result became the central Antikythera demonstration.
 
 ## How Kiro was used
 
-The whole project was built in **Kiro Web** in one session, using spec-driven development. Everything Kiro used is committed in [`.kiro/`](.kiro).
+Gearwork was built in **Kiro Web** in one Vibe-mode session.
 
-**Spec** ([`.kiro/specs/gear-train-solver/`](.kiro/specs/gear-train-solver))
-- `requirements.md` has 8 requirements in EARS form ("WHEN … THE SYSTEM SHALL …").
-- `design.md` defines the module layout, the algorithms, and 7 numbered correctness properties (P1–P7), each linked to a requirement.
-- `tasks.md` links every task to the requirements it covers.
+### Spec-driven start
 
-Writing the design first made the pure/DOM split a rule, not an afterthought. That is why 27 tests can run in Node without a browser.
+Before the solver and UI were implemented, I wrote:
 
-**Property-based testing.** Kiro's IDE-only PBT spec feature wasn't available in Kiro Web. Instead, we wrote a small seeded harness with shrinking ([`test/pbt.js`](test/pbt.js)), because the project has zero dependencies. It runs properties P1–P7: exact ratios, tooth limits, Pareto optimality, the drift round-trip, gear meshing at every angle, and export layouts with no overlaps. On the first run it caught two real mistakes:
-1. **A wrong theorem in our own design.** P1 claimed every convergent is a best approximation. The harness shrank a counterexample to x = 17.96, where 18/1 beats the first convergent 17/1. The property only holds from the second convergent on, so we fixed both the spec and the test.
-2. **A wrong historical claim in our steering file.** Steering said the Antikythera Mars ratio 133/284 is a semiconvergent. The test showed it is only a mediant, and with the modern period it is less accurate than 96/205. We corrected the steering file, the tests and the lesson.
+- 8 EARS-style requirements in `.kiro/specs/gear-train-solver/requirements.md`
+- a design with algorithms, module boundaries, and properties P1–P7
+- an implementation task list linked to those requirements
 
-The solver test also found something we hadn't expected. With no cycle limit, the search finds a Moon train that beats the ancient 254/19, which became the Antikythera mode story. The ancient builders had a reason for 254/19: their calendar dials ran on a 19-year cycle.
+The pure/DOM separation from the design is why the math, geometry, export, and property tests run in Node without a browser.
 
-**Steering** ([`.kiro/steering/`](.kiro/steering))
-- `product.md` and `tech.md` are always included. They cover the audience, "every number must be explainable", zero dependencies, and the rule that only `src/ui/` may touch the DOM.
-- `math-reference.md` loads only for math and test files (`fileMatch`). It holds the astronomical constants, checked independently in Python, and the known results the solver must reproduce. Keeping the constants in one checked file stopped the agent from inventing slightly different periods in different places.
-- `design-system.md` loads only for UI files. It defines the "raised from the wreck" palette, plus the rule that spooky elements must carry meaning (the ghost pointer means ideal motion, and the red glow means drift).
+### Steering
 
-**Hooks** ([`.kiro/hooks/`](.kiro/hooks), v1 JSON format)
-- **Stop:** `scripts/hooks/verify.sh` runs the tests, the type check, and the Kiroween rule checks (LICENSE, `.kiro` not in `.gitignore`, README sections). If anything fails it exits 1, so the agent keeps working instead of saying "done".
-- **PreToolUse:** `guard-kiro.sh` blocks any shell command that would add `.kiro` to `.gitignore`, which would disqualify the entry.
-- **PostFileSave** (IDE and CLI): re-runs the tests when math, geometry or export code changes. A second hook asks the agent to keep `requirements.md` and `design.md` in sync when the solver changes.
+The repository contains:
 
-**Custom agent** ([`.kiro/agents/horologist.md`](.kiro/agents/horologist.md)). The horologist is a read-only reviewer for math and history claims. It recomputes ratios in Python with `fractions.Fraction` instead of trusting the JavaScript, and labels each historical claim as established, a reconstruction, or uncertain.
+- `product.md`: audience, product rules, and honest drift language
+- `tech.md`: zero-dependency architecture and pure-module boundaries
+- `math-reference.md`: independently checked periods and known ratios
+- `design-system.md`: visual rules, accessibility, and the meaningful ghost pointer
 
-**MCP and Powers.** The Playwright Power drove a real browser to screenshot and check the UI during the build, which caught a clipped logo and missing icon glyphs. Kiro's built-in documentation agent was used to confirm the exact on-disk formats for v1 hooks, V3 agents, steering front matter and specs, so the `.kiro` folder works in the IDE, the CLI and Web.
+The active Kiro workspace was the parent directory containing multiple projects, so these repository steering files were not automatically loaded as project steering during the initial build. Their rules were written first and followed manually while implementing the project.
 
-**What we'd do differently.** Kiro Web's sandbox has no npm registry access. That pushed us to zero dependencies and a home-made PBT harness, which turned out to be a strength: the app will still run in ten years. We would still try the IDE's built-in PBT spec flow next time, to compare.
+### Property-based testing
+
+Kiro Web did not expose the IDE's built-in PBT spec flow, so Kiro created a small seeded harness with shrinking in `test/pbt.js`. It exercises P1–P7 without external packages.
+
+### Hooks and custom agent
+
+The repository includes verification, `.kiro` protection, test-on-save, and spec-synchronization hooks, plus a read-only `horologist` agent that independently recomputes ratios and classifies historical claims.
+
+Because the session workspace was above the repository, these repository-level hooks and the custom agent did not run automatically during the initial build. The verification script and tests were executed directly, and the configurations are committed for future sessions opened at the repository root.
+
+### Power and sub-agent use
+
+The Playwright Power ran Gearwork in a real browser, tested the Antikythera journey, checked desktop and mobile layouts, and verified the SVG download. It caught a clipped logo, unsupported icon glyphs, and the confusing empty state for impossible tooth limits.
+
+Kiro's documentation sub-agent verified current formats for specs, steering, v1 hooks, and V3 custom agents.
+
+Only Kiro Web was used; Kiro IDE, CLI, and Crew were not used.
+
+## Limitations
+
+- The laser-cut SVG has been checked geometrically but not cut on a physical machine.
+- The historical train is based on a published reconstruction, not a claim that every detail of the original mechanism is known.
+- Gearwork creates planar external spur-gear trains; it does not model planetary or differential gearing.
+- Astronomical presets use mean periods and are educational, not ephemeris predictions.
 
 ## Credits and disclosure
 
-- **Antikythera lunar train:** from the Freeth et al. reconstruction (Nature, 2006, and later work).
-- **Astronomical periods:** standard mean values, listed in `.kiro/steering/math-reference.md`.
-- **Code:** no third-party code or libraries. All of it was written during the Kiroween 2026 submission period.
+- The Antikythera lunar train follows the Freeth et al. reconstruction.
+- Astronomical period values are listed in `.kiro/steering/math-reference.md`.
+- All project code and samples were written during the Kiroween 2026 submission period.
+- No third-party runtime libraries, starter templates, or copied source code are used.
 
 MIT licensed. See [LICENSE](LICENSE).

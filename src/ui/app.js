@@ -690,6 +690,18 @@ function removeLimit() {
   );
 }
 
+function judgeDemo() {
+  antikytheraMode();
+  state.crank = 0;
+  setSpeed(0.25);
+  if (!reducedMotion) setPlaying(true);
+  el('banner').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+function jumpToWorkshop() {
+  el('workshop').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
 // ---------------------------------------------------------------- boot
 
 function debounce(/** @type {() => void} */ fn, ms = 160) {
@@ -734,6 +746,8 @@ function boot() {
   el('btn-export').addEventListener('click', doExport);
   el('btn-share').addEventListener('click', share);
   el('btn-antikythera').addEventListener('click', antikytheraMode);
+  el('btn-hero-antikythera').addEventListener('click', judgeDemo);
+  el('btn-jump-workshop').addEventListener('click', jumpToWorkshop);
   setupCrank();
 
   const lesson = createLesson({

@@ -21,17 +21,16 @@ You type two periods, for example "one crank turn = 1 year" and "one dial turn =
 My favorite moment: limited to a 19-year cycle, the solver rediscovers 254/19 by itself. Remove the limit and it finds a more accurate Moon train with 114 teeth instead of the original's 333. The ancient builders weren't wrong, though. Their calendar dials ran on the same 19-year cycle, so the Moon gearing had to repeat every 19 turns.
 
 ## How I built it with Kiro
-I built it in Kiro Web, starting from a spec, not code.
+I built it in Kiro Web, starting from a spec rather than code.
 - **Requirements first.** I wrote eight requirements in EARS form ("WHEN the user enters… THE SYSTEM SHALL…").
-- **Correctness properties in the design.** The design listed seven properties, for example "every returned train's tooth product equals its stated fraction" and "meshing gears interlock at every crank angle".
-- **Property-based tests proved my own spec wrong, twice.** The sandbox had no npm access, so Gearwork has zero dependencies and a 100-line seeded test harness with shrinking.
-  - My design claimed every continued-fraction convergent is a best approximation. The harness shrank a counterexample to 17.96: 18/1 beats 17/1. The theorem only holds from the second convergent on.
-  - My steering file said the Antikythera Mars ratio 133/284 is a semiconvergent. It isn't, and with modern values a smaller fraction beats it.
-
-  Both errors would have reached the lesson text without those tests.
-- **Steering kept the numbers honest.** One steering file holds every astronomical constant, checked in Python, and loads only when math or test files are open. Another holds the design rules ("spooky elements must carry meaning").
-- **Hooks decide when I'm done.** A Stop hook runs the tests, the type check and the hackathon rule checks. If anything fails, the agent keeps working. Another hook blocks any attempt to add `.kiro` to `.gitignore`.
-- **A custom "horologist" agent** reviews math and history claims by recomputing them independently.
+- **Correctness properties in the design.** The design listed seven properties, including exact tooth products, Pareto filtering, gear meshing, drift, and non-overlapping exports.
+- **Property-based tests proved my own spec wrong, twice.** The sandbox had no npm access, so Kiro created a small seeded harness with shrinking.
+  - My design claimed every continued-fraction convergent is a best approximation. The harness shrank a counterexample to 17.96: 18/1 beats 17/1. The statement only holds from the second convergent on.
+  - My math reference called the Antikythera Mars ratio 133/284 a semiconvergent. It is a mediant, and with the modern period value 96/205 is more accurate.
+- **The tests found the demo story.** Without a 19-year constraint, the solver found a smaller and more accurate Moon train. That unexpected result became the comparison between ancient constraints and a modern search.
+- **Kiro configuration.** The repository contains product, technical, mathematical, and design steering; verification and test hooks; and a read-only horologist agent configuration. Because my Kiro workspace was the parent folder containing multiple projects, these repository-level configurations did not run automatically during the initial build. I followed their written rules and ran the same tests and verification scripts directly.
+- **Playwright Power.** Kiro used Playwright to test the real browser flow, screenshots, responsive layout, invalid-limit recovery, and SVG download.
+- **Documentation sub-agent.** It verified current Kiro file formats for the committed `.kiro` directory.
 
 ## Try it
 - App: https://lenny60.github.io/gearwork/
