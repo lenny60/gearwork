@@ -23,7 +23,7 @@
   - [x] 6.1 Gears, shaft holes, mounting plate, cut/engrave colours _(Req 7.1, 7.2)_
   - [x] 6.2 Property test P7 _(Req 7.3)_
 - [x] 7. UI (`src/ui/app.js`)
-  - [x] 7.0 Plain-language launch page and one-click judge demo
+  - [x] 7.0 Plain-language launch page, one-click judge demo, and reduced-motion-aware transitions
   - [x] 7.1 Inputs, presets, unit conversion, inline errors _(Req 1)_
   - [x] 7.2 Continued-fraction panel with highlight _(Req 2.1, 2.3)_
   - [x] 7.3 Solution list (accuracy vs simplicity) _(Req 3)_

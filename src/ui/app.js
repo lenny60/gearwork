@@ -15,6 +15,25 @@ import { createLesson } from './lesson.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const TAU = Math.PI * 2;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Count a value up without obscuring it for reduced-motion users. @param {HTMLElement} node @param {number} target @param {(n: number) => string} format */
+function animateNumber(node, target, format) {
+  if (reducedMotion) { node.textContent = format(target); return; }
+  const start = performance.now();
+  const tick = (/** @type {number} */ now) => {
+    const p = Math.min(1, (now - start) / 800);
+    const eased = 1 - Math.pow(1 - p, 3);
+    node.textContent = format(target * eased);
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  node.textContent = format(0);
+  requestAnimationFrame(tick);
+}
+
+function animateHeroEvidence() {
+  animateNumber(/** @type {HTMLElement} */ (el('hero-motion')), 13.368228, (n) => n.toFixed(6));
+  animateNumber(/** @type {HTMLElement} */ (el('hero-drift')), 189.5, (n) => `1 day / ${n.toFixed(1)} years`);
+}
 const ORIGINAL_TEETH = ANTIKYTHERA_LUNAR_TRAIN.reduce((n, s) => n + s.driver + s.driven, 0);
 
 /** @param {string} id */
@@ -220,6 +239,8 @@ function renderTrainList() {
   items.forEach((c, i) => {
     const li = document.createElement('li');
     const label = document.createElement('label');
+    label.className = 'candidate';
+    label.style.animationDelay = `${Math.min(i, 8) * 45}ms`;
     const radio = document.createElement('input');
     radio.type = 'radio';
     radio.name = 'train';
@@ -317,6 +338,7 @@ function resetLimits() {
 function setCurrent(c) {
   state.current = c;
   const svg = el('machine');
+  svg.classList.toggle('rebuild', false);
   svg.replaceChildren();
   machine = null;
   if (!c) {
@@ -388,6 +410,7 @@ function setCurrent(c) {
   if (listHadFocus) /** @type {HTMLInputElement | null} */ (el('trains').querySelector('input:checked'))?.focus();
   highlightConvergent();
   renderFrame();
+  if (!reducedMotion) requestAnimationFrame(() => svg.classList.toggle('rebuild', true));
 }
 
 function renderFrame() {
@@ -720,6 +743,7 @@ function boot() {
   if (!readHash()) applyPreset('moon');
   renderPresets();
   buildDial();
+  animateHeroEvidence();
 
   const onInput = debounce(() => {
     state.showOriginal = false;
