@@ -149,14 +149,33 @@ function recompute() {
   el('ratio-value').textContent = state.R.toPrecision(9);
 
   let result;
+  const limitIds = ['min-teeth', 'max-teeth', 'max-cycle'];
   try {
     result = solveTrains(state.R, readLimits());
     el('solve-message').textContent = result.message ?? '';
+    el('limits-error').textContent = '';
+    for (const id of limitIds) input(id).removeAttribute('aria-invalid');
   } catch (e) {
-    el('solve-message').textContent = e instanceof Error ? e.message : String(e);
+    const msg = e instanceof Error ? e.message : String(e);
+    el('solve-message').textContent = '';
+    el('limits-error').textContent = msg;
+    const bad = /Minimum/.test(msg) ? ['min-teeth'] : /Maximum/.test(msg) ? ['max-teeth'] : /cycle/.test(msg) ? ['max-cycle'] : [];
+    for (const id of limitIds) input(id).setAttribute('aria-invalid', String(bad.includes(id)));
+    // Keep the last valid train on screen (Req 1.2); only explain when there is nothing to show.
+    if (!state.current || !machine) showEmpty(msg);
     return;
   }
   state.trains = result.trains;
+  if (!result.trains.length) {
+    setPlaying(false);
+    state.trains = [];
+    renderTrainList();
+    setCurrent(null);
+    showEmpty(result.message ?? 'No gear set fits these limits.');
+    writeHash();
+    return;
+  }
+  hideEmpty();
 
   const prev = state.current;
   let next = /** @type {Current | null} */ (null);
@@ -272,6 +291,26 @@ function gearPathD(teeth) {
     pathCache.set(teeth, d);
   }
   return d;
+}
+
+/** @param {string} msg */
+function showEmpty(msg) {
+  setPlaying(false);
+  const lo = Number(input('min-teeth').value);
+  const hint = lo > 40 ? ' Large minimum tooth counts make big speed changes impossible, because every gear is close to the same size.' : '';
+  el('machine-empty-text').textContent = `${msg}${hint}`;
+  el('machine-empty').hidden = false;
+}
+function hideEmpty() {
+  el('machine-empty').hidden = true;
+}
+function resetLimits() {
+  select('stages').value = '2';
+  input('min-teeth').value = String(DEFAULT_LIMITS.minTeeth);
+  input('max-teeth').value = String(DEFAULT_LIMITS.maxTeeth);
+  input('max-cycle').value = '';
+  state.showOriginal = false;
+  recompute();
 }
 
 /** @param {Current | null} c */
@@ -691,6 +730,7 @@ function boot() {
   el('btn-play').addEventListener('click', () => setPlaying(!state.playing));
   select('speed').addEventListener('change', () => setSpeed(Number(select('speed').value)));
   el('btn-reset').addEventListener('click', () => { state.crank = 0; renderFrame(); });
+  el('btn-reset-limits').addEventListener('click', resetLimits);
   el('btn-export').addEventListener('click', doExport);
   el('btn-share').addEventListener('click', share);
   el('btn-antikythera').addEventListener('click', antikytheraMode);

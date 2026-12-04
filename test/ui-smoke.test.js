@@ -35,6 +35,8 @@ class FakeNode {
   setAttribute(k, v) { this.attrs[k] = String(v); }
   /** @param {string} k */
   getAttribute(k) { return this.attrs[k] ?? null; }
+  /** @param {string} k */
+  removeAttribute(k) { delete this.attrs[k]; }
   /** @param {FakeNode} c */
   appendChild(c) { this.children.push(c); c.parentNode = this; if (this.tagName === 'SELECT' && !this.value) this.value = c.value; return c; }
   /** @param {...(FakeNode | string)} cs */
@@ -167,4 +169,29 @@ test('export produces a laser-cut SVG', () => {
   $('btn-export').click();
   assert.match(exported, /<svg[^>]+width="[\d.]+mm"/);
   assert.match($('export-size').textContent, /Sheet \d+ × \d+ mm/);
+});
+
+test('impossible limits explain themselves in the machine area, and reset brings the gears back', async () => {
+  const wait = () => new Promise((r) => setTimeout(r, 250));
+  $('btn-reset-limits').click();
+  assert.equal($('machine-empty').hidden, true);
+
+  $('min-teeth').value = '100';
+  $('min-teeth').fire('input');
+  await wait();
+  assert.equal($('machine-empty').hidden, false, 'overlay shown when no train fits');
+  assert.match($('machine-empty-text').textContent, /No train fits 100–150 teeth/);
+  assert.equal($('machine').children.length, 0);
+
+  $('min-teeth').value = '2';
+  $('min-teeth').fire('input');
+  await wait();
+  assert.match($('limits-error').textContent, /at least 6/);
+  assert.equal($('min-teeth').getAttribute('aria-invalid'), 'true');
+  assert.equal($('machine-empty').hidden, false, 'still explains instead of going blank');
+
+  $('btn-reset-limits').click();
+  assert.equal($('machine-empty').hidden, true);
+  assert.equal($('limits-error').textContent, '');
+  assert.ok($('machine').children.length > 0, 'gears drawn again');
 });

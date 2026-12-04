@@ -68,6 +68,7 @@
             <span class="row"><input id="max-cycle" type="number" min="1" step="1" placeholder="any" aria-describedby="cycle-help" /><span class="muted small">turns</span></span>
           </label>
         </div>
+        <p id="limits-error" class="error" role="alert"></p>
         <p id="cycle-help" class="muted small">Leave "repeat within" empty for the most accurate trains. Set it to 19 to work like the ancient 19-year calendar.</p>
       </section>
 
@@ -81,6 +82,10 @@
 
     <section class="panel stage" aria-label="Mechanism">
       <div class="machine-wrap">
+        <div id="machine-empty" class="machine-empty" role="status" hidden>
+          <p id="machine-empty-text"></p>
+          <button id="btn-reset-limits" class="btn primary" type="button">Reset limits to 12–150 teeth, 2 stages</button>
+        </div>
         <svg id="machine" class="machine" tabindex="0" role="slider" aria-label="Crank. Drag the handle or use arrow keys to turn." aria-valuemin="-1000000" aria-valuemax="1000000"></svg>
         <div class="dial-card">
           <svg id="dial" class="dial" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
